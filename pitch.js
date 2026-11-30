@@ -180,7 +180,8 @@ function render(){
       <div id="ptPal"></div>
       <div class="pt-status" id="ptStatus"></div>
       <div class="pt-wrap" id="ptWrap"><div class="pt-vp" id="ptVp"><div class="pt-pitch" id="ptPitch">${pitchSvg()}<div id="ptEz"></div><div id="ptTzL"></div><div id="ptPcs"></div></div></div>
-        <button class="pt-zoom" data-pa="zoom" id="ptZoom"></button><div id="ptSel"></div></div>`;
+        <button class="pt-zoom" data-pa="zoom" id="ptZoom"></button><div id="ptSel"></div></div>
+      <p class="pt-help">☝️ 1 doigt : faire défiler la page ou glisser un pion · ✌️ 2 doigts : zoomer et déplacer le terrain</p>`;
     bindGestures();
   }
   v.querySelectorAll("[data-pteam]").forEach(s => { s.value = P.teams[+s.dataset.pteam]; });
@@ -240,7 +241,22 @@ function bindGestures(){
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const mid = (a, b) => ({x:(a.x + b.x) / 2, y:(a.y + b.y) / 2});
   vp.addEventListener("gesturestart", e => e.preventDefault());
+  // Un doigt sur le terrain (hors pion) fait défiler la PAGE, avec élan au lâcher ;
+  // deux doigts zooment et déplacent le terrain ; un pion se déplace en le glissant.
+  let coast = 0;
+  const stopCoast = () => { if (coast) cancelAnimationFrame(coast); coast = 0; };
+  function glide(v){
+    let last = performance.now();
+    const step = now => {
+      const dt = now - last; last = now;
+      window.scrollBy(0, -v * dt);
+      v *= Math.pow(0.95, dt / 16);
+      coast = Math.abs(v) > 0.02 ? requestAnimationFrame(step) : 0;
+    };
+    coast = requestAnimationFrame(step);
+  }
   vp.addEventListener("pointerdown", e => {
+    stopCoast();
     try { vp.setPointerCapture(e.pointerId); } catch(_){}
     ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
     if (ptrs.size === 2) {
@@ -249,7 +265,7 @@ function bindGestures(){
       g = {type:"pinch", d0:dist(a, b), s0:view.s, m0:mid(a, b), tx0:view.tx, ty0:view.ty};
     } else if (ptrs.size === 1) {
       const el = e.target.closest("[data-pc]");
-      g = {type:"tap", x0:e.clientX, y0:e.clientY, pc:el ? el.dataset.pc : null, el, tx0:view.tx, ty0:view.ty};
+      g = {type:"tap", x0:e.clientX, y0:e.clientY, lx:e.clientX, ly:e.clientY, lt:performance.now(), vy:0, pc:el ? el.dataset.pc : null, el, tx0:view.tx, ty0:view.ty};
     }
   });
   vp.addEventListener("pointermove", e => {
@@ -265,7 +281,12 @@ function bindGestures(){
     }
     const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
     if (g.type === "tap" && Math.hypot(dx, dy) > 7) g.type = g.pc ? "drag" : "pan";
-    if (g.type === "pan") { view.tx = g.tx0 + dx; view.ty = g.ty0 + dy; applyView(); }
+    if (g.type === "pan") {
+      const now = performance.now(), ddy = e.clientY - g.ly, dt = Math.max(1, now - g.lt);
+      view.tx = g.tx0 + dx; applyView();                       // horizontal : le terrain (si zoomé)
+      window.scrollBy(0, -ddy);                                 // vertical : la page
+      g.vy = 0.8 * (ddy / dt) + 0.2 * g.vy; g.lx = e.clientX; g.ly = e.clientY; g.lt = now;
+    }
     if (g.type === "drag") {
       const r = vp.getBoundingClientRect(), half = g.pc === "ball" ? 12 : 18;
       g.el.classList.add("drag");
@@ -281,6 +302,7 @@ function bindGestures(){
     if (ptrs.size) return;
     const t = g; g = null;
     if (cancel) { if (t.type === "drag") render(); return; }
+    if (t.type === "pan" && performance.now() - t.lt < 80 && Math.abs(t.vy) > 0.1) glide(t.vy);
     if (t.type === "tap") tap(cellAt(e.clientX, e.clientY), t.pc);
     else if (t.type === "drag") drop(t.pc, cellAt(e.clientX, e.clientY - 24 * view.s));
   };
