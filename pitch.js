@@ -353,7 +353,8 @@ function showSub(){
   $("#tmView").hidden = sub !== "chrono";
   $("#pitchView").hidden = sub !== "pitch";
   document.querySelectorAll("[data-msub]").forEach(b => b.classList.toggle("on", b.dataset.msub === sub));
-  const pm = sub === "pitch" && $("#v-match").classList.contains("on");
+  const mt = $("#v-match").classList.contains("on"), pm = sub === "pitch" && mt;
+  document.body.classList.toggle("mt", mt);
   document.body.classList.toggle("pm", pm);
   if (pm) { render(); }
   document.dispatchEvent(new CustomEvent("bb:sub"));

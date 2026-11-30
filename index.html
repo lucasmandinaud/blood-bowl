@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="46">
+<meta name="app-version" content="47">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bible Blood Bowl</title>
 <meta name="theme-color" content="#0e1712">
@@ -313,8 +313,8 @@ body.has-pill{padding-bottom:calc(148px + var(--safe-b))}
 /* Terrain de formations */
 :root{--sat:env(safe-area-inset-top)}
 .msub{margin-top:4px}
-body.pm header{display:none}
-body.pm main{padding-top:calc(var(--safe-t) + 8px)}
+/* Onglet Timer & Terrain : la barre de recherche reste, mais défile avec la page (plus de place pour le terrain) */
+body.mt header{position:relative}
 body.pm .msub{margin-bottom:8px}
 .pt-teams{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
 .pt-team{position:relative;display:block}
@@ -430,14 +430,14 @@ body.pm .msub{margin-bottom:8px}
   <button data-tab="fdm"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>Feuille<br>de match</span></button>
 </nav>
 
-<script src="data-skills.js?v=46"></script>
-<script src="data-rules.js?v=46"></script>
-<script src="data-teams.js?v=46"></script>
-<script src="data-stars.js?v=46"></script>
-<script src="app.js?v=46"></script>
-<script src="timer.js?v=46"></script>
-<script src="fdm.js?v=46"></script>
-<script src="pitch.js?v=46"></script>
+<script src="data-skills.js?v=47"></script>
+<script src="data-rules.js?v=47"></script>
+<script src="data-teams.js?v=47"></script>
+<script src="data-stars.js?v=47"></script>
+<script src="app.js?v=47"></script>
+<script src="timer.js?v=47"></script>
+<script src="fdm.js?v=47"></script>
+<script src="pitch.js?v=47"></script>
 <script>
 // Mise à jour automatique : à l'ouverture et au retour sur l'app, on télécharge index.html
 // sans cache et on compare son numéro de version (meta app-version) à celui affiché.
