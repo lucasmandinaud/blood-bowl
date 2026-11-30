@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="45">
+<meta name="app-version" content="46">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bible Blood Bowl</title>
 <meta name="theme-color" content="#0e1712">
@@ -311,38 +311,41 @@ body.has-pill{padding-bottom:calc(148px + var(--safe-b))}
 .tm-row button.tm-stop{color:#ff6b73;border:1px solid rgba(212,35,47,.45)}
 #v-match{padding-bottom:24px}
 /* Terrain de formations */
+:root{--sat:env(safe-area-inset-top)}
 .msub{margin-top:4px}
 body.pm header{display:none}
 body.pm main{padding-top:calc(var(--safe-t) + 8px)}
-body.pm,body.pm.has-pill{padding-bottom:0}
-body.pm #v-match{padding-bottom:0}
 body.pm .msub{margin-bottom:8px}
-.pt-teams{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.pt-teams{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
 .pt-team{position:relative;display:block}
 .pt-team i{position:absolute;left:10px;top:13px;width:10px;height:10px;border-radius:5px;background:var(--tc);pointer-events:none}
 .pt-team select{width:100%;height:36px;border-radius:10px;border:1px solid var(--line);border-bottom:3px solid var(--tc);background:var(--surface);color:var(--text);font-size:14px;font-weight:650;padding:0 8px 0 26px;-webkit-appearance:none;appearance:none;outline:none;text-overflow:ellipsis}
-.pt-tools{display:flex;gap:6px;margin-bottom:6px}
-.pt-tools button{flex:1;height:36px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
-.pt-tools button:first-child{flex:1.5}
+.pt-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.pt-tools button{height:62px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1;padding:0 2px}
+.pt-tools button b{font-size:21px;line-height:1;font-weight:400}
 .pt-tools button.on{background:var(--surface2);border-color:var(--gold);color:var(--gold)}
-.pt-pal{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.pt-sides{display:flex;flex-direction:column;gap:3px;flex:none}
-.pt-sides button{width:30px;height:20px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center}
-.pt-sides button i{width:10px;height:10px;border-radius:5px;background:var(--tc);opacity:.4}
-.pt-sides button.on{border-color:var(--tc);background:var(--surface2)}.pt-sides button.on i{opacity:1}
-.pt-chips{flex:1;min-width:0;margin:0!important;padding:0!important}
-.pt-chips .chip{height:40px;gap:6px;font-size:13.5px;color:var(--text)}
-.pt-chips .chip em{font-style:normal;font-weight:850;font-size:12px;min-width:26px;height:26px;padding:0 3px;border-radius:13px;background:var(--surface2);display:grid;place-items:center;color:var(--text)}
-.pt-chips .chip.on em{background:var(--bg);color:var(--text)}
-.pt-chips .chip small{color:var(--muted);font-weight:700}.pt-chips .chip.on small{color:var(--bg);opacity:.7}
-.pt-chips .chip.full{opacity:.45}
-.pt-done{flex:none;height:40px;padding:0 12px;border-radius:12px;background:var(--cS);color:#0e1712;font-weight:850}
-.pt-status{min-height:22px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin:0 2px 6px}
-.pt-chk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.pt-chk i{width:8px;height:8px;border-radius:4px;background:var(--tc)}
-.pt-chk b{color:var(--text)}.pt-chk b.ko{color:#ff6b73}.pt-chk.ok{color:var(--cS)}
-.pt-hint{font-size:12.5px}
+#ptTz:not(.on) b{opacity:.4}
+.pt-status{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.pt-chk{background:var(--surface);border-radius:12px;padding:8px 10px;border-left:4px solid var(--tc)}
+.pt-chk>b{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:5px}
+.pt-chk>b i{display:none}
+.pt-chk>b em{font-style:normal;font-size:12.5px;color:var(--cS);font-weight:750}
+.pt-chk>div{display:flex;flex-wrap:wrap;gap:4px}
+.pt-chk span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px}
+.pt-chk span.ok{background:rgba(95,191,122,.14);color:var(--cS)}
+.pt-chk span.ko{background:rgba(212,35,47,.18);color:#ff7b82}
+.pt-hint{font-size:14px;color:var(--muted);background:var(--surface);border-radius:12px;padding:10px 12px;margin:0}
+.pt-ab{flex:none;min-width:36px;height:36px;padding:0 4px;border-radius:18px;background:var(--tc);border:2px solid rgba(255,255,255,.85);color:#fff;font-weight:850;font-size:14px;display:grid;place-items:center}
+.pt-placing{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--gold);border-radius:12px;padding:8px;margin-bottom:8px}
+.pt-pt{flex:1;min-width:0}.pt-pt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-pt small{display:block;font-size:12px;color:var(--muted)}.pt-pt .ko{color:#ff7b82;font-weight:700}
+.pt-placing button{flex:none;height:36px;padding:0 10px;border-radius:10px;background:var(--surface);font-size:13.5px;font-weight:750}
+.pt-placing button.ok{background:var(--cS);color:#0e1712}
+.pt-camps{margin-bottom:4px}.pt-camps button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;white-space:nowrap;overflow:hidden;padding:0 6px}
+.pt-camps button i{width:9px;height:9px;border-radius:5px;flex:none}
+.pt-pos .tag{font-size:13px}.pt-pos.full{opacity:.45}
 .pt-wrap{position:relative}
+.pt-zoom{position:absolute;right:8px;top:8px;z-index:5;height:34px;padding:0 12px;border-radius:17px;background:rgba(14,23,18,.82);border:1px solid var(--line);font-size:13px;font-weight:750}
 .pt-vp{position:relative;overflow:hidden;touch-action:none;border-radius:12px;background:#0b130e;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:420px}
 .pt-pitch{position:absolute;left:0;top:0;width:600px;height:1040px;transform-origin:0 0}
 .pt-bg{position:absolute;left:0;top:0;display:block}
@@ -427,14 +430,14 @@ body.pm .msub{margin-bottom:8px}
   <button data-tab="fdm"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>Feuille<br>de match</span></button>
 </nav>
 
-<script src="data-skills.js?v=45"></script>
-<script src="data-rules.js?v=45"></script>
-<script src="data-teams.js?v=45"></script>
-<script src="data-stars.js?v=45"></script>
-<script src="app.js?v=45"></script>
-<script src="timer.js?v=45"></script>
-<script src="fdm.js?v=45"></script>
-<script src="pitch.js?v=45"></script>
+<script src="data-skills.js?v=46"></script>
+<script src="data-rules.js?v=46"></script>
+<script src="data-teams.js?v=46"></script>
+<script src="data-stars.js?v=46"></script>
+<script src="app.js?v=46"></script>
+<script src="timer.js?v=46"></script>
+<script src="fdm.js?v=46"></script>
+<script src="pitch.js?v=46"></script>
 <script>
 // Mise à jour automatique : à l'ouverture et au retour sur l'app, on télécharge index.html
 // sans cache et on compare son numéro de version (meta app-version) à celui affiché.

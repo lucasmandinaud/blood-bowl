@@ -87,24 +87,36 @@ function teamSelect(s){
   </select></label>`;
 }
 function statusHtml(){
-  const parts = [0, 1].map(s => {
+  const rows = [0, 1].map(s => {
     const c = check(s);
     if (!c.n) return "";
-    const ko = (b) => b ? ` class="ko"` : "";
-    return `<span class="pt-chk${c.ok ? " ok" : ""}" style="--tc:${COL[s]}"><i></i>
-      <b${ko(c.n > 11)}>${c.n}/11</b> · ligne <b${ko(c.los < 3)}>${c.los}</b> · couloirs <b${ko(c.wl > 2)}>${c.wl}</b>|<b${ko(c.wr > 2)}>${c.wr}</b>${c.out ? ` · <b class="ko">${c.out} hors moitié</b>` : ""}${c.ok ? " ✓" : ""}</span>`;
+    const pill = (ok, txt) => `<span class="${ok ? "ok" : "ko"}">${txt}</span>`;
+    const nm = P.teams[s] || (s ? "Camp rouge" : "Camp bleu");
+    return `<div class="pt-chk${c.ok ? " allok" : ""}" style="--tc:${COL[s]}"><b><i></i>${esc(nm)}${c.ok ? ` <em>✓ placement valide</em>` : ""}</b>
+      <div>${pill(c.n <= 11, `${c.n}/11 joueurs`)}${pill(c.los >= 3, `Ligne d'engagement ${c.los}/3`)}${pill(c.wl <= 2 && c.wr <= 2, `Couloirs ${c.wl} et ${c.wr} (max 2)`)}${c.out ? pill(false, `${c.out} hors de sa moitié`) : ""}</div></div>`;
   }).filter(Boolean);
-  return parts.length ? parts.join("") : `<span class="pt-hint">Choisissez les équipes, puis ➕ Placer.</span>`;
+  return rows.length ? rows.join("") : `<p class="pt-hint">Choisissez les équipes, puis touchez « Joueurs » pour les poser sur le terrain.</p>`;
 }
+// Bandeau du placement en cours (au-dessus du terrain)
 function paletteHtml(){
   if (!place) return "";
-  const s = place.side, t = team(s);
-  const sideSw = `<div class="pt-sides">${[0,1].map(i => `<button data-pa="side" data-v="${i}" class="${i === s ? "on" : ""}" style="--tc:${COL[i]}"><i></i></button>`).join("")}</div>`;
-  const cnt = pos => P.pcs.filter(p => p.s === s && p.pos === pos).length;
-  const chips = t
-    ? t.pl.map((p, i) => { const n = cnt(i), m = maxQ(p[0]); return `<button class="chip${place.pos === i ? " on" : ""}${n >= m ? " full" : ""}" data-pa="pos" data-v="${i}"><em>${esc(abbrs(t)[i])}</em>${esc(p[1])} <small>${n}/${m}</small></button>`; }).join("")
-    : `<button class="chip on" data-pa="pos" data-v="-1"><em>${P.pcs.filter(p => p.s === s).length + 1}</em>Joueur</button>`;
-  return `<div class="pt-pal">${sideSw}<div class="chips in pt-chips">${chips}</div><button class="pt-done" data-pa="done">OK</button></div>`;
+  const s = place.side, t = team(s), d = t && place.pos >= 0 ? t.pl[place.pos] : null;
+  const n = P.pcs.filter(p => p.s === s && (d ? p.pos === place.pos : p.pos == null)).length, m = d ? maxQ(d[0]) : 16;
+  return `<div class="pt-placing" style="--tc:${COL[s]}"><span class="pt-ab">${esc(d ? abbrs(t)[place.pos] : "+")}</span>
+    <div class="pt-pt"><b>${esc(d ? d[1] : "Joueur")}</b><small>${n >= m ? `<span class="ko">Maximum atteint (${n}/${m})</span>` : `${n}/${m} · touchez une case du terrain`}</small></div>
+    <button data-pa="pick">Changer</button><button data-pa="done" class="ok">Terminé</button></div>`;
+}
+// Choix du camp et du poste à poser (fiche qui monte du bas)
+function pickerHtml(){
+  const s = lastSide, t = team(s);
+  const camps = `<div class="seg pt-camps">${[0,1].map(i => `<button data-pa="side" data-v="${i}" class="${i === s ? "on" : ""}"><i style="background:${COL[i]}"></i>${esc(P.teams[i] ? (EMO[P.teams[i]] || "") + " " + P.teams[i] : (i ? "Camp rouge" : "Camp bleu"))}</button>`).join("")}</div>`;
+  const rows = t ? t.pl.map((p, i) => {
+    const n = P.pcs.filter(x => x.s === s && x.pos === i).length, m = maxQ(p[0]);
+    return `<button class="item pt-pos${n >= m ? " full" : ""}" data-pa="pos" data-v="${i}"><span class="pt-ab" style="--tc:${COL[s]}">${esc(abbrs(t)[i])}</span>
+      <span class="main"><span class="name">${esc(p[1])}</span><span class="sub">M${p[4]} F${p[5]} AG${p[6]} CP${p[7]} AR${p[8]}</span></span><span class="tag">${n}/${m}</span></button>`;
+  }).join("") : `<button class="item pt-pos" data-pa="pos" data-v="-1"><span class="pt-ab" style="--tc:${COL[s]}">+</span><span class="main"><span class="name">Joueur</span><span class="sub">Pion numéroté, sans poste</span></span></button>
+    <p class="note">Pour des pions avec postes et compétences, choisissez une équipe pour ce camp en haut de l'écran Terrain.</p>`;
+  return camps + `<p class="lbl">Touchez un poste, puis les cases du terrain</p>` + rows;
 }
 function selHtml(){
   if (ballMode) return `<div class="pt-sel"><div class="pt-sl1">🏈 Touchez une case pour poser le ballon</div><div class="pt-act"><button data-pa="desel">Annuler</button></div></div>`;
@@ -149,15 +161,15 @@ function render(){
     v.dataset.built = "1";
     v.innerHTML = `<div class="pt-teams">${teamSelect(0)}${teamSelect(1)}</div>
       <div class="pt-tools">
-        <button data-pa="place" id="ptPlace">➕ Placer</button>
-        <button data-pa="ball" id="ptBall">🏈</button>
-        <button data-pa="tz" id="ptTz">ZdT</button>
-        <button data-pa="zoom" id="ptZoom">⤢</button>
-        <button data-pa="menu" aria-label="Formations">☰</button>
+        <button data-pa="place" id="ptPlace"><b>➕</b>Joueurs</button>
+        <button data-pa="ball" id="ptBall"><b>🏈</b>Ballon</button>
+        <button data-pa="tz" id="ptTz"><b>🛡️</b>Zones de tacle</button>
+        <button data-pa="menu"><b>📂</b>Formations</button>
       </div>
       <div id="ptPal"></div>
       <div class="pt-status" id="ptStatus"></div>
-      <div class="pt-wrap"><div class="pt-vp" id="ptVp"><div class="pt-pitch" id="ptPitch">${pitchSvg()}<div id="ptTzL"></div><div id="ptPcs"></div></div></div><div id="ptSel"></div></div>`;
+      <div class="pt-wrap" id="ptWrap"><div class="pt-vp" id="ptVp"><div class="pt-pitch" id="ptPitch">${pitchSvg()}<div id="ptTzL"></div><div id="ptPcs"></div></div></div>
+        <button class="pt-zoom" data-pa="zoom" id="ptZoom"></button><div id="ptSel"></div></div>`;
     bindGestures();
   }
   v.querySelectorAll("[data-pteam]").forEach(s => { s.value = P.teams[+s.dataset.pteam]; });
@@ -169,7 +181,7 @@ function render(){
   $("#ptTzL").innerHTML = tzHtml();
   $("#ptPcs").innerHTML = piecesHtml();
   $("#ptSel").innerHTML = selHtml();
-  const on = $("#ptPal .chip.on"); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
+  $("#ptZoom").hidden = !!(sel != null || ballMode);
   layout();
   // Le panneau du pion sélectionné passe en haut si le pion est dans la moitié basse de l'écran
   const ps = $("#ptSel .pt-sel"), at = sel === "ball" ? P.ball : sel != null ? byId(sel) : null;
@@ -188,14 +200,15 @@ function clampView(){
 function applyView(){
   clampView();
   $("#ptPitch").style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.s})`;
-  $("#ptZoom").textContent = view.s <= fitS() + 0.001 ? "🔍 Zoom" : "⤢ Entier";
+  $("#ptZoom").textContent = view.s <= fitS() + 0.001 ? "🔍 Zoomer" : "⤢ Tout le terrain";
 }
 function actionView(){ view.s = wideS(); view.tx = 0; view.ty = view.vh / 2 - 13*C*view.s; applyView(); }
 function fullView(){ view.s = fitS(); applyView(); }
 function layout(){
   const vp = $("#ptVp"); if (!vp || !vp.offsetParent) return;
   const nav = $("nav").offsetHeight, pill = document.body.classList.contains("has-pill") ? $("#pill").offsetHeight + 8 : 0;
-  const vh = Math.max(240, Math.floor(window.innerHeight - vp.getBoundingClientRect().top - nav - pill - 10));
+  const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0;
+  const vh = Math.max(300, Math.floor(window.innerHeight - top - nav - pill - 64));   // laisse une bande au-dessus pour faire défiler la page
   const vw = vp.clientWidth;
   if (vp.style.height !== vh + "px") vp.style.height = vh + "px";
   if (!view || view.vw !== vw) { view = {s:1, tx:0, ty:0, vw, vh}; actionView(); return; }
@@ -312,7 +325,16 @@ function menuHtml(){
     <p class="note" style="margin-top:14px">« Inverser les camps » retourne le terrain : la formation du bas passe en haut, avec son équipe. Pratique pour opposer une formation enregistrée à une autre.</p>
     <div class="src">Placement : 11 joueurs max, 3 minimum sur la Ligne d'Engagement (Champ Centre), 2 max par Couloir Latéral · livre de règles p. 47</div>`;
 }
+function openSheet(title, meta, emo, html){
+  $("#pmTitle").textContent = title; $("#pmMeta").textContent = meta; $("#pmDot").textContent = emo;
+  $("#pmBody").innerHTML = html; $("#pmBody").scrollTop = 0;
+  $("#pmScrim").classList.add("on"); $("#pmSheet").classList.add("on");
+}
+let sheetMode = "";
+function openPicker(){ sheetMode = "pick"; openSheet("Poser des joueurs", "Choisissez le camp et le poste", "➕", pickerHtml()); }
 function openMenu(){
+  sheetMode = "menu";
+  $("#pmTitle").textContent = "Formations"; $("#pmMeta").textContent = "Enregistrées sur ce téléphone"; $("#pmDot").textContent = "📂";
   $("#pmBody").innerHTML = menuHtml();
   $("#pmScrim").classList.add("on"); $("#pmSheet").classList.add("on");
 }
@@ -320,7 +342,7 @@ function closeMenu(){ $("#pmScrim").classList.remove("on"); $("#pmSheet").classL
 function buildMenu(){
   const d = document.createElement("div");
   d.innerHTML = `<div class="scrim" id="pmScrim"></div><div class="sheet" id="pmSheet" role="dialog" aria-modal="true"><div class="grab"></div>
-    <div class="head"><div class="dot emo">🏟️</div><div class="ttl"><h2>Formations</h2><div class="meta">Enregistrées sur ce téléphone</div></div><button class="hb" data-pa="mclose" aria-label="Fermer">×</button></div>
+    <div class="head"><div class="dot emo" id="pmDot">📂</div><div class="ttl"><h2 id="pmTitle">Formations</h2><div class="meta" id="pmMeta"></div></div><button class="hb" data-pa="mclose" aria-label="Fermer">×</button></div>
     <div class="body" id="pmBody"></div></div>`;
   document.body.append(...d.children);
   $("#pmScrim").addEventListener("click", closeMenu);
@@ -345,12 +367,17 @@ document.addEventListener("click", e => {
   if (!a) return;
   const v = a.dataset.v;
   switch (a.dataset.pa) {
-    case "place":
-      ballMode = false; sel = null;
-      place = place ? null : {side: lastSide, pos: team(lastSide) ? 0 : -1};
-      return render();
-    case "side": { const s = +v; lastSide = s; place = {side:s, pos: team(s) ? 0 : -1}; return render(); }
-    case "pos": place.pos = +v; return render();
+    case "place": case "pick":
+      ballMode = false; sel = null; if (place) lastSide = place.side;
+      return openPicker();
+    case "side": lastSide = +v; $("#pmBody").innerHTML = pickerHtml(); return;
+    case "pos": {
+      place = {side:lastSide, pos:+v}; closeMenu(); render();
+      // fait défiler la page pour voir le bandeau et le terrain
+      const r = $("#ptPal").getBoundingClientRect(), top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0;
+      window.scrollTo({top: window.scrollY + r.top - top - 8, behavior: "smooth"});
+      return;
+    }
     case "done": place = null; return render();
     case "ball":
       place = null;
