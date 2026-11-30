@@ -358,6 +358,7 @@ function show(t){
   setHH();
 }
 window.bbShow = show;
+window.bbSkillChips = skillChips;   // utilisé par le terrain de formations (pitch.js)
 function setHH(){ document.documentElement.style.setProperty("--hh", $("header").offsetHeight + "px"); }
 
 // ---------- Évènements ----------

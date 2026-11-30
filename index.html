@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="44">
+<meta name="app-version" content="45">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bible Blood Bowl</title>
 <meta name="theme-color" content="#0e1712">
@@ -310,6 +310,69 @@ body.has-pill{padding-bottom:calc(148px + var(--safe-b))}
 .tm-score em.red{color:var(--accent)}
 .tm-row button.tm-stop{color:#ff6b73;border:1px solid rgba(212,35,47,.45)}
 #v-match{padding-bottom:24px}
+/* Terrain de formations */
+.msub{margin-top:4px}
+body.pm header{display:none}
+body.pm main{padding-top:calc(var(--safe-t) + 8px)}
+body.pm,body.pm.has-pill{padding-bottom:0}
+body.pm #v-match{padding-bottom:0}
+body.pm .msub{margin-bottom:8px}
+.pt-teams{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.pt-team{position:relative;display:block}
+.pt-team i{position:absolute;left:10px;top:13px;width:10px;height:10px;border-radius:5px;background:var(--tc);pointer-events:none}
+.pt-team select{width:100%;height:36px;border-radius:10px;border:1px solid var(--line);border-bottom:3px solid var(--tc);background:var(--surface);color:var(--text);font-size:14px;font-weight:650;padding:0 8px 0 26px;-webkit-appearance:none;appearance:none;outline:none;text-overflow:ellipsis}
+.pt-tools{display:flex;gap:6px;margin-bottom:6px}
+.pt-tools button{flex:1;height:36px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.pt-tools button:first-child{flex:1.5}
+.pt-tools button.on{background:var(--surface2);border-color:var(--gold);color:var(--gold)}
+.pt-pal{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.pt-sides{display:flex;flex-direction:column;gap:3px;flex:none}
+.pt-sides button{width:30px;height:20px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center}
+.pt-sides button i{width:10px;height:10px;border-radius:5px;background:var(--tc);opacity:.4}
+.pt-sides button.on{border-color:var(--tc);background:var(--surface2)}.pt-sides button.on i{opacity:1}
+.pt-chips{flex:1;min-width:0;margin:0!important;padding:0!important}
+.pt-chips .chip{height:40px;gap:6px;font-size:13.5px;color:var(--text)}
+.pt-chips .chip em{font-style:normal;font-weight:850;font-size:12px;min-width:26px;height:26px;padding:0 3px;border-radius:13px;background:var(--surface2);display:grid;place-items:center;color:var(--text)}
+.pt-chips .chip.on em{background:var(--bg);color:var(--text)}
+.pt-chips .chip small{color:var(--muted);font-weight:700}.pt-chips .chip.on small{color:var(--bg);opacity:.7}
+.pt-chips .chip.full{opacity:.45}
+.pt-done{flex:none;height:40px;padding:0 12px;border-radius:12px;background:var(--cS);color:#0e1712;font-weight:850}
+.pt-status{min-height:22px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin:0 2px 6px}
+.pt-chk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pt-chk i{width:8px;height:8px;border-radius:4px;background:var(--tc)}
+.pt-chk b{color:var(--text)}.pt-chk b.ko{color:#ff6b73}.pt-chk.ok{color:var(--cS)}
+.pt-hint{font-size:12.5px}
+.pt-wrap{position:relative}
+.pt-vp{position:relative;overflow:hidden;touch-action:none;border-radius:12px;background:#0b130e;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:420px}
+.pt-pitch{position:absolute;left:0;top:0;width:600px;height:1040px;transform-origin:0 0}
+.pt-bg{position:absolute;left:0;top:0;display:block}
+.tz{position:absolute;width:40px;height:40px;pointer-events:none}
+.pc{position:absolute;width:36px;height:36px;border-radius:50%;background:var(--tc);border:2.5px solid rgba(255,255,255,.9);box-shadow:0 2px 5px rgba(0,0,0,.55);display:grid;place-items:center;color:#fff;font-weight:850;font-size:15px;letter-spacing:-.03em;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pc.pr{opacity:.6;border-style:dashed}
+.pc.sn{opacity:.6;border-style:dashed;border-color:#ff6b73}
+.pc.sn:after{content:"💫";position:absolute;right:-6px;top:-8px;font-size:14px}
+.pc.sel{box-shadow:0 0 0 4px var(--gold),0 2px 6px rgba(0,0,0,.6);z-index:3}
+.pc.ball{width:24px;height:24px;background:none;border:0;box-shadow:none;font-size:20px;z-index:4;text-shadow:none}
+.pc.ball.sel{border-radius:12px;box-shadow:0 0 0 3px var(--gold)}
+.pc.drag{z-index:10;transform:scale(1.25);opacity:.9}
+.pt-sel{position:absolute;left:6px;right:6px;bottom:6px;z-index:6;background:rgba(22,35,27,.96);border:1px solid var(--line);border-left:5px solid var(--tc,var(--gold));border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.pt-sel.top{bottom:auto;top:6px}
+.pt-sl1{display:flex;align-items:center;gap:7px;font-size:14px;flex-wrap:wrap}
+.pt-sl1 i{width:9px;height:9px;border-radius:5px;background:var(--tc)}
+.pt-st{color:var(--gold);font-weight:750;font-size:13px;font-variant-numeric:tabular-nums}
+.pt-sks{flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0;padding-bottom:2px;scrollbar-width:none}
+.pt-sks::-webkit-scrollbar{display:none}
+.pt-sks .sk{flex:none;font-size:12.5px;padding:3px 8px}
+.pt-act{display:flex;gap:6px;margin-top:7px;justify-content:flex-end}
+.pt-act>button{height:32px;min-width:38px;padding:0 10px;border-radius:9px;background:var(--surface2);font-size:14px;font-weight:700;color:var(--muted)}
+.pt-seg{flex:1;display:flex;gap:2px;background:var(--bg);border-radius:9px;padding:2px}
+.pt-seg button{flex:1;height:28px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.pt-seg button.on{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 1px var(--gold)}
+.pt-sv{padding:4px 4px 4px 14px}.pt-sv .main{text-align:left;padding:8px 0}
+.pt-mbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pt-mbtn button{height:44px;border-radius:10px;background:var(--surface2);font-size:14px;font-weight:650}
+.pt-mbtn button:first-child{grid-column:1/-1}
+#pmSheet .body .item{background:var(--surface2)}
 </style>
 </head>
 <body>
@@ -333,7 +396,11 @@ body.has-pill{padding-bottom:calc(148px + var(--safe-b))}
     <div id="v-tables"></div>
   </section>
   <section class="view" id="v-teams"></section>
-  <section class="view" id="v-match"></section>
+  <section class="view" id="v-match">
+    <div class="seg msub"><button data-msub="chrono">⏱️ Chrono</button><button data-msub="pitch">🏟️ Terrain</button></div>
+    <div id="tmView"></div>
+    <div id="pitchView" hidden></div>
+  </section>
   <section class="view" id="v-fdm"></section>
   <section class="view" id="v-search"></section>
 </main>
@@ -356,17 +423,18 @@ body.has-pill{padding-bottom:calc(148px + var(--safe-b))}
   <button data-tab="rules" class="on"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span>Règles &amp;<br>Tableaux</span></button>
   <button data-tab="skills"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Compétences</button>
   <button data-tab="teams"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Équipes &amp;<br>Star Players</span></button>
-  <button data-tab="match"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 3h4M12 3v3M18.5 6.5l1.5-1.5"/></svg>Timer</button>
+  <button data-tab="match"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 3h4M12 3v3M18.5 6.5l1.5-1.5"/></svg><span>Timer &amp;<br>Terrain</span></button>
   <button data-tab="fdm"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>Feuille<br>de match</span></button>
 </nav>
 
-<script src="data-skills.js?v=44"></script>
-<script src="data-rules.js?v=44"></script>
-<script src="data-teams.js?v=44"></script>
-<script src="data-stars.js?v=44"></script>
-<script src="app.js?v=44"></script>
-<script src="timer.js?v=44"></script>
-<script src="fdm.js?v=44"></script>
+<script src="data-skills.js?v=45"></script>
+<script src="data-rules.js?v=45"></script>
+<script src="data-teams.js?v=45"></script>
+<script src="data-stars.js?v=45"></script>
+<script src="app.js?v=45"></script>
+<script src="timer.js?v=45"></script>
+<script src="fdm.js?v=45"></script>
+<script src="pitch.js?v=45"></script>
 <script>
 // Mise à jour automatique : à l'ouverture et au retour sur l'app, on télécharge index.html
 // sans cache et on compare son numéro de version (meta app-version) à celui affiché.

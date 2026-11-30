@@ -197,7 +197,7 @@ function doneView(){
   <button class="tm-big" data-ta="reset">Nouveau match</button>`;
 }
 function render(){
-  const v = $("#v-match");
+  const v = $("#tmView");
   v.innerHTML = st.phase === "setup" ? setupView() : st.phase === "half" ? halfView() : st.phase === "done" ? doneView() : runView();
   tick();
 }
@@ -206,7 +206,7 @@ function render(){
 function tick(){
   const live = st.phase === "running" || st.phase === "paused";
   const pill = $("#pill"), sT = $("#sTimer");
-  const showPill = live && !$("#v-match").classList.contains("on");
+  const tv = $("#tmView"), showPill = live && !(tv && tv.offsetParent);   // caché aussi sur le sous-onglet Terrain
   document.body.classList.toggle("has-pill", showPill);
   sT.classList.toggle("on", live);
   if (!live) { pill.className = "pill"; return; }
@@ -263,6 +263,7 @@ setInterval(tick, 250);
 
 // ---------- Évènements ----------
 document.addEventListener("bb:view", () => tick());
+document.addEventListener("bb:sub", () => tick());
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-ta]");
   if (a) { ({start, end:endTurn, pause, undo, half:secondHalf, reset})[a.dataset.ta](); return; }

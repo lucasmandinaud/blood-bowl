@@ -14,7 +14,8 @@ C'est une web app installable (PWA) qui fonctionne hors-ligne.
 | `data-rules.js` | Règles, tableaux (météo, coup d'envoi…), antisèche |
 | `data-teams.js` | Équipes, joueurs, emojis des équipes |
 | `app.js` / `index.html` | Affichage et design |
-| `timer.js` | Chrono de match (onglet Match) |
+| `timer.js` | Chrono de match (onglet Timer & Terrain › Chrono) |
+| `pitch.js` | Terrain de formations (onglet Timer & Terrain › Terrain) |
 
 Après une modification, augmentez `VERSION` dans `sw.js` (ex : `bb-v22`) pour que les téléphones récupèrent la nouvelle version.
 
