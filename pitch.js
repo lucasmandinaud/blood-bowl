@@ -12,7 +12,12 @@ const KEY = "bb-pitch", SKEY = "bb-pitch-saves", SUBKEY = "bb-msub";
 // ---------- État ----------
 const blank = () => ({teams:["",""], pcs:[], ball:null, tz:true, nid:1});
 let P = blank();
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.pcs) P = {...blank(), ...s}; } catch(e){}
+// Le terrain repart de zéro à chaque ouverture de l'app (choix de l'utilisateur) : il n'est gardé que
+// le temps de la session (sessionStorage), pour survivre au rechargement automatique d'une mise à jour.
+// Seul l'affichage des zones de tacle est mémorisé d'une fois sur l'autre.
+try { localStorage.removeItem(KEY); } catch(e){}               // ancien terrain sauvegardé (versions 45-47)
+try { P.tz = localStorage.getItem("bb-pitch-tz") !== "0"; } catch(e){}
+try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s && s.pcs) P = {...blank(), ...s}; } catch(e){}
 let saves = [];
 try { saves = JSON.parse(localStorage.getItem(SKEY)) || []; } catch(e){}
 let sub = localStorage.getItem(SUBKEY) === "pitch" ? "pitch" : "chrono";
@@ -21,7 +26,7 @@ let place = null;               // {side, pos} : mode placement
 let ballMode = false;           // prochain toucher = poser le ballon
 let view = null;                // {s, tx, ty, vw, vh}
 let lastSide = 0;               // dernier camp utilisé pour placer
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch(e){} };
+const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(P)); localStorage.setItem("bb-pitch-tz", P.tz ? "1" : "0"); } catch(e){} };
 const saveList = () => { try { localStorage.setItem(SKEY, JSON.stringify(saves)); } catch(e){} };
 
 const team = side => TE.find(t => t.n === P.teams[side]) || null;
@@ -165,6 +170,7 @@ function render(){
         <button data-pa="ball" id="ptBall"><b>🏈</b>Ballon</button>
         <button data-pa="tz" id="ptTz"><b>🛡️</b>Zones de tacle</button>
         <button data-pa="menu"><b>📂</b>Formations</button>
+        <button data-pa="reset"><b>🔄</b>Remise à zéro</button>
       </div>
       <div id="ptPal"></div>
       <div class="pt-status" id="ptStatus"></div>
@@ -320,7 +326,6 @@ function menuHtml(){
       <button data-pa="flip">⇅ Inverser les camps</button>
       <button data-pa="clear" data-v="0">${DOT[0]} Vider le camp bleu</button>
       <button data-pa="clear" data-v="1">${DOT[1]} Vider le camp rouge</button>
-      <button data-pa="clear" data-v="all">Tout vider</button>
     </div>
     <p class="note" style="margin-top:14px">« Inverser les camps » retourne le terrain : la formation du bas passe en haut, avec son équipe. Pratique pour opposer une formation enregistrée à une autre.</p>
     <div class="src">Placement : 11 joueurs max, 3 minimum sur la Ligne d'Engagement (Champ Centre), 2 max par Couloir Latéral · livre de règles p. 47</div>`;
@@ -424,6 +429,10 @@ document.addEventListener("click", e => {
       if (P.ball) P.ball = {x:W - 1 - P.ball.x, y:H - 1 - P.ball.y};
       P.teams = [P.teams[1], P.teams[0]]; sel = null; place = null;
       closeMenu(); return commit();
+    case "reset":
+      if (!confirm("Remettre le terrain à zéro ?\n\nÉquipes, joueurs et ballon sont retirés. Les formations enregistrées sont conservées.")) return;
+      P = {...blank(), tz:P.tz}; sel = null; place = null; ballMode = false; lastSide = 0;
+      commit(); if (view) actionView(); return;
     case "clear": {
       const lab = v === "all" ? "Vider tout le terrain ?" : `Retirer tous les pions du camp ${v === "0" ? "bleu" : "rouge"} ?`;
       if (!confirm(lab)) return;
