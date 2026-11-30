@@ -78,8 +78,6 @@ function pitchSvg(){
   [4, 11].forEach(x => s += `<line x1="${x*C}" y1="${C}" x2="${x*C}" y2="${(H-1)*C}" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="8 6"/>`);
   [1, H-1].forEach(y => s += `<line x1="0" y1="${y*C}" x2="${W*C}" y2="${y*C}" stroke="rgba(255,255,255,.8)" stroke-width="3"/>`);
   s += `<line x1="0" y1="${13*C}" x2="${W*C}" y2="${13*C}" stroke="#fff" stroke-width="5"/>`;
-  s += `<text x="${W*C/2}" y="${C*0.68}" text-anchor="middle" font-size="16" font-weight="800" fill="rgba(255,255,255,.45)" letter-spacing="4">EN-BUT</text>`;
-  s += `<text x="${W*C/2}" y="${(H-1)*C + C*0.68}" text-anchor="middle" font-size="16" font-weight="800" fill="rgba(255,255,255,.45)" letter-spacing="4">EN-BUT</text>`;
   return s + `</svg>`;
 }
 
@@ -136,6 +134,13 @@ function selHtml(){
   return `<div class="pt-sel" style="--tc:${COL[p.s]}"><div class="pt-sl1"><i></i><b>${esc(d ? d[1] : "Joueur " + (p.n || ""))}</b>${stats}</div>${sk}
     <div class="pt-act"><div class="pt-seg">${stt}</div><button data-pa="del" aria-label="Retirer">🗑</button><button data-pa="desel" aria-label="Fermer">✕</button></div></div>`;
 }
+// En-buts colorés : chaque camp défend celui de son côté (bleu en bas, rouge en haut)
+function ezHtml(){
+  return [0, 1].map(s => {
+    const nm = P.teams[s] ? (EMO[P.teams[s]] || "") + " " + P.teams[s] : (s ? "camp rouge" : "camp bleu");
+    return `<div class="ez ez${s}" style="top:${s ? 0 : (H-1)*C}px"><span>En-but ${esc(nm)}</span></div>`;
+  }).join("");
+}
 function tzHtml(){
   if (!P.tz) return "";
   const cnt = [{}, {}];
@@ -174,7 +179,7 @@ function render(){
       </div>
       <div id="ptPal"></div>
       <div class="pt-status" id="ptStatus"></div>
-      <div class="pt-wrap" id="ptWrap"><div class="pt-vp" id="ptVp"><div class="pt-pitch" id="ptPitch">${pitchSvg()}<div id="ptTzL"></div><div id="ptPcs"></div></div></div>
+      <div class="pt-wrap" id="ptWrap"><div class="pt-vp" id="ptVp"><div class="pt-pitch" id="ptPitch">${pitchSvg()}<div id="ptEz"></div><div id="ptTzL"></div><div id="ptPcs"></div></div></div>
         <button class="pt-zoom" data-pa="zoom" id="ptZoom"></button><div id="ptSel"></div></div>`;
     bindGestures();
   }
@@ -184,6 +189,7 @@ function render(){
   $("#ptTz").classList.toggle("on", P.tz);
   $("#ptPal").innerHTML = paletteHtml();
   $("#ptStatus").innerHTML = statusHtml();
+  $("#ptEz").innerHTML = ezHtml();
   $("#ptTzL").innerHTML = tzHtml();
   $("#ptPcs").innerHTML = piecesHtml();
   $("#ptSel").innerHTML = selHtml();
