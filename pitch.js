@@ -180,8 +180,7 @@ function render(){
       <div id="ptPal"></div>
       <div class="pt-status" id="ptStatus"></div>
       <div class="pt-wrap" id="ptWrap"><div class="pt-vp" id="ptVp"><div class="pt-pitch" id="ptPitch">${pitchSvg()}<div id="ptEz"></div><div id="ptTzL"></div><div id="ptPcs"></div></div></div>
-        <button class="pt-zoom" data-pa="zoom" id="ptZoom"></button><div id="ptSel"></div></div>
-      <p class="pt-help">☝️ 1 doigt : faire défiler la page ou glisser un pion · ✌️ 2 doigts : zoomer et déplacer le terrain</p>`;
+        <button class="pt-zoom" data-pa="zoom" id="ptZoom"></button><div id="ptSel"></div></div>`;
     bindGestures();
   }
   v.querySelectorAll("[data-pteam]").forEach(s => { s.value = P.teams[+s.dataset.pteam]; });
